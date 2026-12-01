@@ -1,0 +1,24 @@
+# Target board: JC3248W535EN (ESP32-S3-WROOM-1, 16 MB flash, Octal PSRAM)
+#
+# Board-specific settings that differ from the ESP-IDF defaults.
+# The full sdkconfig is generated from this file and is not tracked in git.
+
+CONFIG_IDF_TARGET="esp32s3"
+
+# Flash: 16 MB, QIO mode, 80 MHz
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+
+# CPU: 240 MHz
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+# PSRAM: Octal mode at 80 MHz, integrated into the heap allocator.
+# Small allocations stay in internal RAM, which the I2S DMA buffers and the
+# MP3 decoder state rely on.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=16384
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=32768
