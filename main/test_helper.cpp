@@ -16,7 +16,7 @@ namespace test {
 
     void text(AXS15231B_QSPI_FB<16>& tft) {
         const char* text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.";
-        tft.draw_text(0, 0, text, tft.get_color(Colors::YELLOW), LibreBodoni_Bold_24pt);
+        tft.draw_text(text, 0, 0, tft.get_color(Colors::YELLOW), LibreBodoni_Bold_24pt);
     }
 
     // Primitives demo: everything is derived from the screen size, so it also
@@ -63,7 +63,7 @@ namespace test {
                 const char* touch_str = touch_str_buf;
 
                 tft.fill_screen(tft.get_color(Colors::BLACK));
-                tft.draw_text(10, 100, touch_str, tft.get_color(Colors::YELLOW), LibreBodoni_Bold_24pt);
+                tft.draw_text(touch_str, 10, 100, tft.get_color(Colors::YELLOW), LibreBodoni_Bold_24pt);
                 tft.show();
             }
             was_touched = is_touched;

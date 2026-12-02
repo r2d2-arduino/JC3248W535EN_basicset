@@ -55,8 +55,8 @@ extern "C" void app_main(void) {
     // Measure the drawing time only; the transfer is timed separately by show()
     uint64_t start_time = esp_timer_get_time();
 
-    //test::text(tft);
-    test::draw(tft);
+    test::text(tft);
+    //test::draw(tft);
     //tft.draw_image(0, 0, 320, 480, mount320x480);
 
 

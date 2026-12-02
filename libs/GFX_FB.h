@@ -1,4 +1,4 @@
-// *** GFX_FB V 0.2.7 *** //
+// *** GFX_FB V 0.2.8 *** //
 #pragma once
 #include <stdlib.h>
 #include <cmath>
@@ -90,7 +90,6 @@ public:
 
     /// Allocates a width x height framebuffer (128-byte aligned, DMA-capable).
     GFX_FB(uint16_t width, uint16_t height) {
-        // Logical and physical sizes start out identical; set_rotation() may swap them later
         this->phys_width = width;
         this->phys_height = height;
 
@@ -118,7 +117,6 @@ public:
             caps = MALLOC_CAP_SPIRAM;
         #endif
 
-        // buffer_alloc always keeps the pointer to free; buffer may point inside that block
         this->buffer_alloc = heap_caps_aligned_alloc(128, total_bytes, caps);
         if (!this->buffer_alloc) {
             // Fallback: allocate a bit more and align manually
@@ -139,7 +137,6 @@ public:
     #endif
     }
 
-    /// Releases the framebuffer allocation (the original pointer, not the aligned one).
     virtual ~GFX_FB() {
     #ifdef ESP_PLATFORM
         if (buffer_alloc) heap_caps_free(buffer_alloc);
@@ -226,8 +223,7 @@ public:
                 break;
         }
 
-        // Store the pixel in the native format.
-        // 4 bpp: two pixels share one byte, the even pixel sits in the high nibble.
+        // Store the pixel in the native format
         if constexpr (BITS_PER_PIXEL == 4) {
             uint32_t idx = (px + (py * phys_width)) / 2;
             uint8_t c = color & 0x0F;
@@ -248,8 +244,6 @@ public:
     /// Fills a logical rectangle, clipped to the screen bounds.
     void fill_rect(int16_t x, int16_t y, int16_t width, int16_t height, uint32_t color) {
         if (width <= 0 || height <= 0) return;
-        // Three stages: clip in logical space, map the bounds to physical space,
-        // then fill row by row in the pixel format selected by BITS_PER_PIXEL.
         // Clip the rectangle to the logical screen
         int16_t x0 = (x < 0) ? 0 : x;
         int16_t y0 = (y < 0) ? 0 : y;
@@ -311,8 +305,6 @@ public:
 
     /// Blits an RGB565 bitmap at logical (x, y) with per-pixel clipping.
     void draw_image(int16_t x, int16_t y, int16_t width, int16_t height, const uint16_t* bitmap) {
-        // The source is always RGB565. Rotation turns the blit into a transpose,
-        // so the destination index is computed per pixel instead of per row.
         if constexpr (BITS_PER_PIXEL == 16) {
             // RGB565 path: copy pixels with optional byte swap
             uint16_t* buf16 = (uint16_t*)buffer;
@@ -349,8 +341,7 @@ public:
                 }
             }
         } else if constexpr (BITS_PER_PIXEL >= 18) {
-            // RGB888 path: expand the RGB565 source to 3 bytes per pixel.
-            // The source cursor advances even when the destination pixel is clipped.
+            // RGB888 path: expand the RGB565 source to 3 bytes per pixel
             uint32_t pixel_idx = 0;
             for (int16_t row = 0; row < height; row++) {
                 int32_t dy = y + row;
@@ -499,8 +490,7 @@ public:
         if (rx <= 0 || ry <= 0 || thickness == 0) return;
         if (thickness >= rx || thickness >= ry) { fill_ellipse(x0, y0, rx, ry, color); return; }
 
-        // Per-row half-widths of the outer and inner ellipse bounds.
-        // Both arrays are stack VLAs sized by ry, so large radii cost stack space.
+        // Per-row half-widths of the outer and inner ellipse bounds
         int16_t x_out[ry + 1], x_in[ry + 1];
         for (int16_t i = 0; i <= ry; i++) { x_out[i] = 0; x_in[i] = 0; }
 
@@ -571,7 +561,7 @@ public:
     }
 
     /// Renders a string with the given bitmap font; wraps at the right screen edge.
-    void draw_text(int16_t x, int16_t y, const char* str, uint32_t color, const Font& font) {
+    void draw_text(const char* str, int16_t x, int16_t y, uint32_t color, const Font& font) {
         int16_t cursor_x = x, cursor_y = y;
         uint8_t f_char = font.firstChar;
         uint8_t l_char = font.lastChar;
